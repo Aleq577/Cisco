@@ -1,0 +1,160 @@
+SW-CORE#sh running-config 
+Building configuration...
+
+Current configuration : 3326 bytes
+!
+version 15.0
+service timestamps log datetime msec
+service timestamps debug datetime msec
+no service password-encryption
+!
+hostname SW-CORE
+!
+!
+!
+clock timezone COT -5
+!
+!
+!
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+interface FastEthernet0/1
+ switchport access vlan 10
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/2
+ switchport access vlan 30
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/3
+ description Enlace_hacia_SW-DMZ
+ switchport access vlan 60
+ switchport mode access
+ spanning-tree portfast
+!
+interface FastEthernet0/4
+!
+interface FastEthernet0/5
+!
+interface FastEthernet0/6
+!
+interface FastEthernet0/7
+!
+interface FastEthernet0/8
+!
+interface FastEthernet0/9
+!
+interface FastEthernet0/10
+ switchport access vlan 40
+ switchport mode access
+ switchport port-security
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0001.4262.BE3C
+ spanning-tree portfast
+!
+interface FastEthernet0/11
+ switchport access vlan 20
+ switchport mode access
+ switchport port-security
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 00D0.BA84.C795
+ spanning-tree portfast
+!
+interface FastEthernet0/12
+ switchport access vlan 50
+ switchport mode access
+ switchport port-security
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0030.F28E.9333
+ spanning-tree portfast
+!
+interface FastEthernet0/13
+ switchport access vlan 50
+ switchport mode access
+ switchport port-security
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0060.70A0.B04C
+ spanning-tree portfast
+!
+interface FastEthernet0/14
+ switchport access vlan 50
+ switchport mode access
+ switchport port-security
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 00E0.B0AD.4C26
+ spanning-tree portfast
+!
+interface FastEthernet0/15
+ switchport access vlan 50
+ switchport mode access
+ switchport port-security
+ switchport port-security mac-address sticky 
+ switchport port-security violation restrict 
+ switchport port-security mac-address sticky 0001.C949.159A
+ spanning-tree portfast
+!
+interface FastEthernet0/16
+!
+interface FastEthernet0/17
+!
+interface FastEthernet0/18
+!
+interface FastEthernet0/19
+!
+interface FastEthernet0/20
+!
+interface FastEthernet0/21
+!
+interface FastEthernet0/22
+!
+interface FastEthernet0/23
+!
+interface FastEthernet0/24
+!
+interface GigabitEthernet0/1
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,40,50,60
+ switchport mode trunk
+!
+interface GigabitEthernet0/2
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan50
+ ip address 172.16.4.6 255.255.255.240
+!
+ip default-gateway 172.16.4.1
+!
+logging 172.16.4.5
+!
+!
+snmp-server community Log1st1caRO2026 RO
+!
+ip access-list standard TI-MGMT-ONLY
+ remark Solo el segmento de TI VLAN40 administra los equipos de red
+ permit 172.16.3.0 0.0.0.63
+ deny any
+line con 0
+!
+line vty 0 4
+ access-class TI-MGMT-ONLY in
+ login
+line vty 5 15
+ login
+!
+!
+!
+ntp server 172.16.4.2
+!
+end

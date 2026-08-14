@@ -1,0 +1,194 @@
+R-BOG-CORE#show running-config 
+Building configuration...
+
+Current configuration : 4346 bytes
+!
+version 15.1
+service timestamps log datetime msec
+service timestamps debug datetime msec
+service password-encryption
+!
+hostname R-BOG-CORE
+!
+login block-for 120 attempts 3 within 60
+!
+!
+enable secret 5 $1$mERr$Pq3/lr0agnISq0fxb9TUZ0
+!
+!
+!
+clock timezone COT -5
+!
+!
+!
+!
+ip cef
+no ipv6 cef
+!
+!
+!
+username admin privilege 15 secret 5 $1$mERr$Pq3/lr0agnISq0fxb9TUZ0
+!
+!
+license udi pid CISCO2911/K9 sn FTX15249L1Z-
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+ip ssh version 2
+ip domain-name logisticaandina.com
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface GigabitEthernet0/0
+ no ip address
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/0.10
+ encapsulation dot1Q 10
+ ip address 172.16.0.1 255.255.255.0
+!
+interface GigabitEthernet0/0.20
+ encapsulation dot1Q 20
+ ip address 172.16.1.1 255.255.255.0
+ ip access-group GUEST-INTERNET-ONLY in
+!
+interface GigabitEthernet0/0.30
+ encapsulation dot1Q 30
+ ip address 172.16.2.1 255.255.255.128
+!
+interface GigabitEthernet0/0.40
+ encapsulation dot1Q 40
+ ip address 172.16.3.1 255.255.255.192
+!
+interface GigabitEthernet0/0.50
+ encapsulation dot1Q 50
+ ip address 172.16.4.1 255.255.255.240
+ ip access-group GESTION-ONLY-MGMT-PROTOCOLS out
+!
+interface GigabitEthernet0/0.60
+ encapsulation dot1Q 60
+ ip address 172.16.4.17 255.255.255.240
+ ip access-group DMZ-NO-INITIATE in
+!
+interface GigabitEthernet0/1
+ no ip address
+ duplex auto
+ speed auto
+ shutdown
+!
+interface GigabitEthernet0/2
+ no ip address
+ duplex auto
+ speed auto
+ shutdown
+!
+interface Serial0/0/0
+ ip address 172.16.4.34 255.255.255.252
+ clock rate 64000
+!
+interface Serial0/0/1
+ ip address 172.16.4.37 255.255.255.252
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+router ospf 1
+ router-id 2.2.2.2
+ log-adjacency-changes
+ passive-interface GigabitEthernet0/0.10
+ passive-interface GigabitEthernet0/0.20
+ passive-interface GigabitEthernet0/0.30
+ passive-interface GigabitEthernet0/0.40
+ passive-interface GigabitEthernet0/0.50
+ passive-interface GigabitEthernet0/0.60
+ network 172.16.4.32 0.0.0.3 area 0
+ network 172.16.4.36 0.0.0.3 area 0
+ network 172.16.0.0 0.0.0.255 area 0
+ network 172.16.1.0 0.0.0.255 area 0
+ network 172.16.2.0 0.0.0.127 area 0
+ network 172.16.3.0 0.0.0.63 area 0
+ network 172.16.4.0 0.0.0.15 area 0
+ network 172.16.4.16 0.0.0.15 area 0
+ network 172.16.3.64 0.0.0.63 area 0
+!
+ip classless
+ip route 0.0.0.0 0.0.0.0 172.16.4.33 
+!
+ip flow-export version 9
+!
+!
+ip access-list extended sl_def_acl
+ deny tcp any any eq telnet
+ deny tcp any any eq www
+ deny tcp any any eq 22
+ permit tcp any any eq 22
+ip access-list standard TI-MGMT-ONLY
+ remark Solo el segmento de TI VLAN40 administra los equipos de red
+ permit 172.16.3.0 0.0.0.63
+ deny any
+ip access-list extended DMZ-NO-INITIATE
+ remark DMZ solo responde conexiones establecidas, no inicia hacia la red interna
+ permit tcp 172.16.4.16 0.0.0.15 any established
+ permit tcp host 172.16.4.18 eq www any
+ permit tcp host 172.16.4.18 eq 443 any
+ permit udp 172.16.4.16 0.0.0.15 host 172.16.4.4
+ deny ip 172.16.4.16 0.0.0.15 any
+ permit icmp any any
+ip access-list extended GESTION-ONLY-MGMT-PROTOCOLS
+ remark Gestion solo recibe NTP Syslog TFTP y SNMP desde la red corporativa
+ remark Gestion solo recibe NTP puerto 123, Syslog puerto 514, TFTP y SNMP desde la red corporativa
+ permit udp 172.16.0.0 0.0.255.255 host 172.16.4.2 eq 123
+ permit udp 172.16.0.0 0.0.255.255 host 172.16.4.5 eq 514
+ permit udp 172.16.0.0 0.0.255.255 host 172.16.4.3 eq snmp
+ permit udp 172.16.0.0 0.0.255.255 host 172.16.4.3 eq 162
+ permit udp 172.16.0.0 0.0.255.255 host 172.16.4.4
+ deny ip any 172.16.4.0 0.0.0.15
+ permit ip any any
+ permit udp 172.16.4.16 0.0.0.15 host 172.16.4.4
+ip access-list extended GUEST-INTERNET-ONLY
+ remark Permite alcanzar su propio gateway, necesario para cualquier conectividad
+ permit ip 172.16.1.0 0.0.0.255 host 172.16.1.1
+ remark Invitados solo alcanzan Internet, bloqueados hacia la red interna
+ deny ip 172.16.1.0 0.0.0.255 172.16.0.0 0.0.255.255
+ permit ip 172.16.1.0 0.0.0.255 any
+!
+banner motd ^CACCESO RESTRINGIDO - Logistica Andina S.A.S. - Uso exclusivo de personal autorizado^C
+!
+!
+!
+snmp-server community Log1st1caRO2026 RO
+!
+logging 172.16.4.5
+line con 0
+ exec-timeout 5 0
+ password 7 080243401A16091231021F07257A767B
+ login
+!
+line aux 0
+!
+line vty 0 4
+ access-class TI-MGMT-ONLY in
+ exec-timeout 5 0
+ login local
+ transport input ssh
+!
+!
+ntp server 172.16.4.2
+!
+end
